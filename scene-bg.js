@@ -126,6 +126,13 @@
   function later(ms){clearTimeout(timer);timer=setTimeout(glass,ms||220)}
   function start(){
     bgEl=mount();glass();
+    /* scroll parallax: trees drift sideways as the page scrolls (near trees move most) */
+    if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){
+      var gts=[].slice.call(bgEl.querySelectorAll('.gt')).map(function(el){var o=parseFloat(el.style.opacity);return {el:el,k:(el.style.left?-1:1)*(o>=1?.12:(o>.9?.06:.03))}});
+      var raf=0,sy=0;
+      var move=function(){raf=0;var y=Math.min(sy,1500);gts.forEach(function(g){g.el.style.translate=(g.k*y).toFixed(1)+'px 0'})};
+      window.addEventListener('scroll',function(){sy=window.pageYOffset||document.documentElement.scrollTop||0;if(!raf){raf=requestAnimationFrame(move)}},{passive:true});
+    }
     var mo=new MutationObserver(function(){if(!busy){later(220)}});
     mo.observe(document.body,{childList:true,subtree:true});
     var tm=new MutationObserver(function(){later(450)});
