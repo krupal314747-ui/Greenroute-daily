@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f8a5f" />
+  <meta name="description" content="GreenRoute Daily — Capture your daily commute, track real fuel mileage, compare greener & cheaper alternatives, and quantify your CO₂ and money savings." />
+  <title>GreenRoute Daily — Greener Commute Planner</title>
+
+  <!-- Fonts (graceful system fallback when offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet (OpenStreetMap) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <!-- App Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a href="#appContent" class="skip-link">Skip to main content</a>
+
+  <div class="app-shell">
+    <!-- Desktop Sidebar Navigation -->
+    <aside class="sidebar" aria-label="Primary navigation">
+      <a href="#dashboard" class="brand">
+        <span class="brand-mark" data-icon="leaf" data-icon-size="20"></span>
+        <span>
+          GreenRoute Daily
+          <span class="brand-sub">ATLAS • Problem SS2</span>
+        </span>
+      </a>
+
+      <nav class="sidebar-nav">
+        <a href="#dashboard" data-nav="dashboard">
+          <span data-icon="home" data-icon-size="19"></span>
+          <span>Dashboard</span>
+        </a>
+        <a href="#capture" data-nav="capture">
+          <span data-icon="route" data-icon-size="19"></span>
+          <span>Route Capture</span>
+        </a>
+        <a href="#refills" data-nav="refills">
+          <span data-icon="fuel" data-icon-size="19"></span>
+          <span>Refill Log</span>
+        </a>
+        <a href="#report" data-nav="report">
+          <span data-icon="fileText" data-icon-size="19"></span>
+          <span>Report</span>
+        </a>
+        <a href="#settings" data-nav="settings">
+          <span data-icon="settings" data-icon-size="19"></span>
+          <span>Prices &amp; Factors</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer" id="sidebarSummary" aria-live="polite"></div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-area">
+      <!-- Offline indicator (auto-shown when browser goes offline) -->
+      <div id="offlineBanner" class="offline-banner" style="display:none" role="status">
+        <span data-icon="wifiOff" data-icon-size="16"></span>
+        <span>Offline mode — your saved commutes, refill logs &amp; reports still work locally.</span>
+      </div>
+
+      <!-- Sticky Top Bar -->
+      <header class="topbar">
+        <a href="#dashboard" class="brand">
+          <span class="brand-mark" data-icon="leaf" data-icon-size="19"></span>
+          <span>
+            GreenRoute Daily
+            <span class="brand-sub">Greener Commute</span>
+          </span>
+        </a>
+
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-soft btn-sm no-print" id="headerDemoBtn" title="Load 3 sample commutes">
+            <span data-icon="sparkles" data-icon-size="16"></span>
+            <span>Try demo</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-icon no-print" id="themeToggle" aria-label="Switch to dark mode" title="Dark mode">
+            <span data-icon="moon" data-icon-size="19"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Active View Container -->
+      <main id="appContent" class="page-content" tabindex="-1"></main>
+
+      <!-- Assumptions & Transparency Footer -->
+      <footer class="page-content app-footer" style="padding-top:16px;padding-bottom:24px;margin-top:0">
+        <div>
+          <strong>GreenRoute Daily</strong> • Runs 100% in your browser using <code>localStorage</code>. No login, no backend.
+        </div>
+        <div>
+          Assumptions: Petrol ~2.31 kg/L • Diesel ~2.68 kg/L • CNG ~2.70 kg/kg • India EV grid ~0.70 kg/kWh •
+          <a href="#settings">How we calculate this &amp; edit factors</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav no-print" aria-label="Mobile navigation">
+    <a href="#dashboard" data-nav="dashboard">
+      <span data-icon="home" data-icon-size="20"></span>
+      <span>Home</span>
+    </a>
+    <a href="#capture" data-nav="capture">
+      <span data-icon="route" data-icon-size="20"></span>
+      <span>Route</span>
+    </a>
+    <a href="#refills" data-nav="refills">
+      <span data-icon="fuel" data-icon-size="20"></span>
+      <span>Refills</span>
+    </a>
+    <a href="#report" data-nav="report">
+      <span data-icon="fileText" data-icon-size="20"></span>
+      <span>Report</span>
+    </a>
+    <a href="#settings" data-nav="settings">
+      <span data-icon="settings" data-icon-size="20"></span>
+      <span>Prices</span>
+    </a>
+  </nav>
+
+  <!-- External CDN Libraries (graceful offline fallbacks included in JS) -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" crossorigin=""></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <!-- App Modules (classic scripts so it runs cleanly on file://, Netlify, and GitHub Pages) -->
+  <script src="js/config.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/demo-data.js"></script>
+  <script src="js/emissions.js"></script>
+  <script src="js/routing.js"></script>
+  <script src="js/alternatives.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/views/dashboard.js"></script>
+  <script src="js/views/capture.js"></script>
+  <script src="js/views/refills.js"></script>
+  <script src="js/views/report.js"></script>
+  <script src="js/views/settings.js"></script>
+  <script src="js/app.js"></script>
+<script src="scene-bg.js"></script>
+</html>
