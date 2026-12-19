@@ -84,7 +84,7 @@
         <!-- Full Multi-Vehicle Eco-Mobility Showcase Hero -->
         <section class="showcase-hero" aria-label="Welcome to GreenRoute Daily">
           <div class="showcase-hero-media">
-            <img src="assets/hero-commute.jpg" alt="Green urban corridor with school bus, electric metro, city bus, bicycles, e-scooter, auto-rickshaw, electric cars, and pedestrians" class="showcase-hero-img" />
+            <img src="hero-commute.jpg" alt="Green urban corridor with school bus, electric metro, city bus, bicycles, e-scooter, auto-rickshaw, electric cars, and pedestrians" class="showcase-hero-img" />
             <div class="showcase-hero-scrim" aria-hidden="true"></div>
             <div class="showcase-hero-content">
               <span class="hero-eyebrow">${I('leaf', 14)} ATLAS Hackathon • Problem SS2 • Greener Commute Planner</span>
@@ -176,7 +176,7 @@
     container.innerHTML = `<div class="view-enter stack-lg">
       <!-- Elevated Dashboard Visual Banner -->
       <section class="dash-banner" aria-label="GreenRoute Daily overview">
-        <img src="assets/hero-commute.jpg" alt="" aria-hidden="true" />
+        <img src="hero-commute.jpg" alt="" aria-hidden="true" />
         <div class="dash-banner-scrim" aria-hidden="true"></div>
         <div class="dash-banner-inner">
           <div>
