@@ -531,11 +531,14 @@
         zoomControl: true,
         attributionControl: true,
         scrollWheelZoom: opts && opts.scrollWheelZoom != null ? opts.scrollWheelZoom : false,
+        minZoom: 3,
+        maxZoom: 17,
       }).setView(center, zoom);
       R._lastMap = map;
 
       L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 19,
+        maxZoom: 17,
+        maxNativeZoom: 16,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Esri</a>',
       }).addTo(map);
 

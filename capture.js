@@ -1362,6 +1362,15 @@
         editor.farePerTrip = m.defaultFarePerTrip != null ? m.defaultFarePerTrip : '';
         editor.monthlyPass = m.defaultMonthlyPass != null ? m.defaultMonthlyPass : '';
 
+        // re-estimate duration for the newly picked mode (skip live-tracked trips)
+        if (Number(editor.distanceKm) > 0 && m.avgSpeedKmh && !(editor.tracking && editor.tracking.points && editor.tracking.points.length >= 2)) {
+          editor.durationMin = Math.max(2, Math.round((Number(editor.distanceKm) / m.avgSpeedKmh) * 60 + (m.waitMinutes || 0)));
+          const durEl = container.querySelector('#edDurDisplay');
+          if (durEl) durEl.textContent = U.formatDuration(editor.durationMin);
+          const mdur = container.querySelector('#edManualDur');
+          if (mdur) mdur.value = editor.durationMin;
+        }
+
         container.querySelectorAll('[data-mode]').forEach((c) => {
           const sel = c.dataset.mode === nextMode;
           c.classList.toggle('selected', sel);
