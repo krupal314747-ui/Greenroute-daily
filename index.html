@@ -1,152 +1,747 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f8a5f" />
-  <meta name="description" content="GreenRoute Daily — Capture your daily commute, track real fuel mileage, compare greener & cheaper alternatives, and quantify your CO₂ and money savings." />
-  <title>GreenRoute Daily — Greener Commute Planner</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GreenRoute Daily - Your daily commute, decoded</title>
+<meta name="description" content="GreenRoute Daily tracks your everyday route, stops and refills, then shows the cheaper, greener way to commute.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05100d;--ink:#ecfdf5;--mut:#8fb3a6;--g1:#34d399;--g2:#2dd4bf;--line:rgba(255,255,255,.1);--card:rgba(255,255,255,.05)}
+*{box-sizing:border-box;margin:0;padding:0}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased;line-height:1.5}
+a{color:inherit;text-decoration:none}
+ul{list-style:none}
 
-  <!-- Fonts (graceful system fallback when offline) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+/* ---------- scroll progress + cursor ---------- */
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;background:linear-gradient(90deg,var(--g1),var(--g2));transform:scaleX(0);transform-origin:0 50%;z-index:100}
+.cur{position:fixed;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--g1);pointer-events:none;z-index:200;opacity:.9}
+@media (pointer:coarse){.cur{display:none}}
 
-  <!-- Leaflet (OpenStreetMap) -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+/* ---------- nav + buttons ---------- */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:16px clamp(16px,4vw,48px)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em}
+.logo i{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--g1),var(--g2));display:grid;place-items:center}
+.logo svg{width:18px;height:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 26px;border-radius:999px;font-weight:700;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(10px);cursor:pointer;font-size:1rem;color:var(--ink)}
+.btn.primary{background:linear-gradient(135deg,var(--g1),var(--g2));color:#04201a;border:0}
+.btn.sm{padding:10px 20px;font-size:.9rem}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--g1);outline-offset:3px}
 
-  <!-- App Stylesheet -->
-  <link rel="stylesheet" href="styles.css" />
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100vh;display:grid;place-items:center;text-align:center;overflow:hidden;padding:110px 20px 150px}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.45;will-change:transform}
+.b1{width:48vw;height:48vw;background:#8a6a3b;left:-12vw;top:-14vw;opacity:.25;animation:float 14s ease-in-out infinite}
+.b2{width:40vw;height:40vw;background:#57534e;right:-10vw;top:8vh;opacity:.25;animation:float 17s ease-in-out infinite reverse}
+.b3{width:30vw;height:30vw;background:#65a30d;left:35vw;bottom:5vh;opacity:.1;animation:float 20s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,-30px)}}
+.hero-in{position:relative;z-index:3;max-width:1100px}
+.hq{max-width:640px;margin:0 auto 26px;font-size:clamp(1.05rem,1.9vw,1.5rem);font-weight:600;font-style:italic;letter-spacing:-.01em;line-height:1.35;color:#d1fae5;text-shadow:0 2px 20px rgba(0,0,0,.55)}
+.hq::before{content:"";display:block;width:44px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--g1),var(--g2));margin:0 auto 16px}
+h1{font-size:clamp(2.5rem,min(7.2vw,13vh),6.6rem);line-height:.97;font-weight:800;letter-spacing:-.045em}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em}
+.w .i{display:inline-block}
+.grad{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:620px;margin:22px auto 28px;color:var(--mut);font-size:clamp(1rem,1.6vw,1.25rem)}
+.cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.sky{position:absolute;left:-5%;width:110%;bottom:-2px;z-index:2;will-change:transform}
+.sky svg{width:100%;height:100%;display:block}
+.sky.s1{height:52vh;opacity:.55}
+.sky.s2{height:40vh;opacity:.8}
+.sky.s3{height:28vh}
+.scrollcue{position:absolute;z-index:4;bottom:12vh;color:#ecfdf5;text-shadow:0 2px 14px rgba(0,0,0,.6);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:.8rem;letter-spacing:.2em;text-transform:uppercase}
+.scrollcue i{width:1px;height:38px;background:linear-gradient(var(--g1),transparent);animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ---------- shared ---------- */
+.sec-h{font-size:clamp(2rem,5.5vw,4.4rem);font-weight:800;letter-spacing:-.04em;line-height:1.02}
+.kicker{color:var(--g1);font-weight:700;letter-spacing:.14em;font-size:.82rem;text-transform:uppercase;margin-bottom:14px}
+.muted{color:var(--mut)}
+
+/* ---------- road ---------- */
+.road{position:relative;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0%,#0b2a22,transparent 62%);padding:90px 0}
+.road-in{width:min(1100px,92vw)}
+.road svg{width:100%;height:auto;max-height:60vh;overflow:visible;display:block;margin-top:10px}
+.lbl{fill:#6f968a;font:600 19px 'Plus Jakarta Sans',sans-serif;text-anchor:middle}
+.stop circle{fill:#34d399;stroke:#05100d;stroke-width:4}
+.stop.off circle{fill:#1f3d36}
+.stop.on .lbl{fill:#ecfdf5}
+.hud{display:flex;gap:34px;margin-top:8px;color:var(--mut);font-size:.95rem}
+.hud b{display:block;color:var(--ink);font-size:clamp(1.5rem,3vw,2.3rem);letter-spacing:-.03em}
+
+/* ---------- story ---------- */
+.story{position:relative;background:linear-gradient(180deg,transparent,#071a15 14%,#071a15 86%,transparent)}
+.stage{position:relative;width:min(1150px,92vw);margin:0 auto}
+.step{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center;padding:70px 0}
+.big{font-size:clamp(3.2rem,9vw,7.6rem);font-weight:800;letter-spacing:-.05em;line-height:1;margin:6px 0 14px}
+.big small{font-size:.28em;color:var(--mut);letter-spacing:0;font-weight:600;margin-left:6px}
+.panel{border:1px solid var(--line);background:var(--card);border-radius:28px;padding:28px;backdrop-filter:blur(8px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.chip{padding:6px 14px;border-radius:999px;background:rgba(52,211,153,.12);color:var(--g1);font-weight:600;font-size:.85rem}
+.stops-list li{position:relative;padding:9px 0 9px 30px;font-weight:600}
+.stops-list li::before{content:"";position:absolute;left:5px;top:50%;width:11px;height:11px;margin-top:-5px;border-radius:50%;background:var(--g1)}
+.stops-list li::after{content:"";position:absolute;left:10px;top:calc(50% + 6px);width:1px;height:100%;background:#1d4a3d}
+.stops-list li:last-child::after{display:none}
+.row{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line);gap:12px}
+.row:last-child{border:0}
+.row b{font-size:1.1rem}
+.tree{width:min(210px,50%);margin:0 auto 10px}
+.tree svg{width:100%;display:block}
+@media (min-width:768px){
+  .fx .stage{height:100vh}
+  .fx .step{position:absolute;inset:0;padding:0}
+}
+@media (max-width:767px){
+  .step{grid-template-columns:1fr}
+  .road{padding:80px 0}
+}
+
+/* ---------- horizontal savings ---------- */
+.hs-pin{position:relative;height:100vh;display:flex;align-items:center;overflow:hidden}
+.track{display:flex;gap:26px;padding:0 6vw;width:max-content;align-items:stretch}
+.intro-card{width:min(520px,82vw);flex:none;display:flex;flex-direction:column;justify-content:center;padding-right:20px}
+.intro-card .big{font-size:clamp(3rem,7vw,6rem)}
+.rec{width:min(430px,84vw);flex:none;min-height:440px;border-radius:32px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(52,211,153,.14),rgba(255,255,255,.03));padding:34px;display:flex;flex-direction:column;justify-content:space-between;transform-style:preserve-3d;will-change:transform}
+.tag{display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(52,211,153,.15);color:var(--g1);font-weight:700;font-size:.8rem;margin-bottom:18px}
+.rec h3{font-size:1.9rem;letter-spacing:-.03em;line-height:1.1;margin-bottom:12px}
+.saves{display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid var(--line);padding-top:20px}
+.saves small{display:block;color:var(--mut);font-size:.8rem}
+.saves b{font-size:1.7rem;letter-spacing:-.03em}
+.note{margin-top:18px;font-size:.8rem;color:var(--mut)}
+@media (max-width:767px){
+  .hs-pin{height:auto;display:block;padding:70px 0;overflow:visible}
+  .track{width:100%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px}
+  .rec,.intro-card{scroll-snap-align:center}
+}
+
+/* ---------- marquee ---------- */
+.marq{overflow:hidden;border-block:1px solid var(--line);padding:22px 0;background:#071a15}
+.marq-t{display:flex;width:max-content;animation:mq 30s linear infinite}
+.marq span{font-size:clamp(1.4rem,3.4vw,2.6rem);font-weight:800;letter-spacing:-.03em;padding:0 26px;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(236,253,245,.5)}
+.marq span.f{color:var(--g1);-webkit-text-stroke:0}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ---------- final CTA ---------- */
+.final{position:relative;min-height:100vh;display:grid;place-items:center;text-align:center;padding:100px 20px;overflow:hidden}
+.final .blob{opacity:.3}
+.final-in{position:relative;z-index:2;max-width:900px}
+footer{padding:26px 20px;text-align:center;color:var(--mut);font-size:.85rem;border-top:1px solid var(--line)}
+
+
+/* ---------- split scene: same street, two futures ---------- */
+:root{--sun:#fbbf24;--smog:#b39a73}
+.scene{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(180deg,#04130f,#071a15 30%,#071a15 70%,#04130f);overflow:hidden;padding-bottom:22px}
+.scene-head{position:relative;z-index:3;text-align:center;padding:84px 20px 6px;pointer-events:none}
+.scene-head .sec-h{font-size:clamp(1.8rem,4.4vw,3.4rem)}
+.stage2{position:relative;width:min(1600px,100%);margin:0 auto}
+#scn{display:block;width:min(100%,calc(62vh*2.5));height:auto;margin:0 auto;overflow:hidden;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.hud2{display:flex;justify-content:center;gap:clamp(14px,3vw,44px);flex-wrap:wrap;padding:6px 16px 0;position:relative;z-index:3}
+.hud2 div{min-width:150px;text-align:center;padding:12px 20px;border:1px solid var(--line);border-radius:20px;background:var(--card);backdrop-filter:blur(8px)}
+.hud2 b{display:block;font-size:clamp(1.5rem,3vw,2.4rem);letter-spacing:-.03em;color:var(--g1)}
+.hud2 small{color:var(--mut);font-size:.8rem}
+.sc-note{text-align:center;color:var(--mut);font-size:.78rem;margin-top:12px;padding:0 16px}
+.sc-lbl{font:800 22px 'Plus Jakarta Sans',sans-serif;letter-spacing:.14em}
+#dv .hd{filter:drop-shadow(0 4px 12px rgba(0,0,0,.45))}
+.v{display:none}
+.hud b#mode{font-size:clamp(1.1rem,2.2vw,1.6rem);padding-top:.5rem}
+
+
+/* ---------- living world behind the whole page ---------- */
+#world{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.wsky{position:absolute;inset:0}
+.wb{background:linear-gradient(180deg,#0a3b4c 0%,#13808a 55%,#46c2a0 100%)}
+.wa{background:linear-gradient(180deg,#2f2a24 0%,#7a6548 55%,#b39a73 100%)}
+#wsv{position:absolute;inset:0;width:100%;height:100%}
+.fx #navCta{opacity:0;pointer-events:none;transition:opacity .5s}
+.fx.late #navCta{opacity:1;pointer-events:auto}
+.wscrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,19,15,.38),rgba(4,19,15,.1) 45%,rgba(4,19,15,.34))}
+.wside{position:absolute;inset:0}
+.wmist{position:absolute;left:-10%;right:-10%;bottom:0;height:46%;background:linear-gradient(0deg,rgba(214,240,232,.3),rgba(214,240,232,.08) 55%,transparent);opacity:0;animation:mist 24s ease-in-out infinite alternate}
+@keyframes mist{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
+.wvig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 52%,rgba(0,0,0,.5) 100%)}
+.wt{position:absolute;top:0;transform-origin:50% 100%;will-change:transform}
+.wt svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 100%;animation:sway 6s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-.6deg)}50%{transform:rotate(.6deg)}}
+@keyframes flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-.65)}}
+.wg{transform-box:fill-box;transform-origin:50% 100%;animation:flap .55s ease-in-out infinite}
+.hero,.road,.scene,.hs,.marq,.final,footer{position:relative;z-index:1}
+.sec-h,.lead,.kicker,.muted,.hud,.sc-note{text-shadow:0 2px 20px rgba(0,0,0,.5)}
+.marq{background:rgba(4,19,15,.72)}
+.grad{text-shadow:none!important}
+.sec-h .grad{filter:drop-shadow(0 2px 14px rgba(0,0,0,.5))}
+footer{background:rgba(4,19,15,.78);backdrop-filter:blur(6px)}
+.scene{background:transparent}
+.sky{bottom:9vh}
+.final .b1{background:#0f9d6b}.final .b2{background:#0e7490}
+@media (prefers-reduced-motion:reduce){.wt svg,.wg{animation:none}}
+
+@media (prefers-reduced-motion:reduce){
+  .blob,.marq-t,.scrollcue i{animation:none}
+}
+</style>
 </head>
 <body>
-  <a href="#appContent" class="skip-link">Skip to main content</a>
+<div id="world" aria-hidden="true">
+  <div class="wsky wb"></div><div class="wsky wa" id="wa"></div>
+  <svg id="wsv" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice"></svg>
+  <div class="wscrim"></div>
+  <div class="wside" id="wside"></div>
+  <div class="wmist" id="wmist"></div>
+  <div class="wvig"></div>
+</div>
+<div class="progress"></div>
+<div class="cur" aria-hidden="true"></div>
 
-  <div class="app-shell">
-    <!-- Desktop Sidebar Navigation -->
-    <aside class="sidebar" aria-label="Primary navigation">
-      <a href="#dashboard" class="brand">
-        <span class="brand-mark" data-icon="leaf" data-icon-size="20"></span>
-        <span>
-          GreenRoute Daily
-          <span class="brand-sub">ATLAS • Problem SS2</span>
-        </span>
-      </a>
+<nav>
+  <a class="logo" href="#top" aria-label="GreenRoute Daily">
+    <i><svg viewBox="0 0 24 24" fill="none" stroke="#04201a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14z"/><path d="M5 19c3-4 6-7 9-9"/></svg></i>
+    GreenRoute Daily
+  </a>
+  <a class="btn primary sm" id="navCta" href="app.html#dashboard">Open the app</a>
+</nav>
 
-      <nav class="sidebar-nav">
-        <a href="#dashboard" data-nav="dashboard">
-          <span data-icon="home" data-icon-size="19"></span>
-          <span>Dashboard</span>
-        </a>
-        <a href="#capture" data-nav="capture">
-          <span data-icon="route" data-icon-size="19"></span>
-          <span>Route Capture</span>
-        </a>
-        <a href="#refills" data-nav="refills">
-          <span data-icon="fuel" data-icon-size="19"></span>
-          <span>Refill Log</span>
-        </a>
-        <a href="#report" data-nav="report">
-          <span data-icon="fileText" data-icon-size="19"></span>
-          <span>Report</span>
-        </a>
-        <a href="#settings" data-nav="settings">
-          <span data-icon="settings" data-icon-size="19"></span>
-          <span>Prices &amp; Factors</span>
-        </a>
-      </nav>
+<header class="hero" id="top">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="hero-in">
+    <p class="hq">&ldquo;Change how you move, and you change how the world breathes.&rdquo;</p>
+    <h1>
+      <span class="w"><span class="i">Your</span></span>
+      <span class="w"><span class="i">daily</span></span>
+      <span class="w"><span class="i">commute,</span></span><br>
+      <span class="w"><span class="i grad">decoded.</span></span>
+    </h1>
+    <p class="lead">GreenRoute Daily follows the route you take every day, every stop and every refill, then shows you the cheaper, greener way to get there.</p>
+  </div>
+  <div class="sky s1"><svg viewBox="0 0 1200 300" preserveAspectRatio="none" id="sk1"></svg></div>
+  <div class="sky s2"><svg viewBox="0 0 1200 300" preserveAspectRatio="none" id="sk2"></svg></div>
+  <div class="sky s3"><svg viewBox="0 0 1200 300" preserveAspectRatio="none" id="sk3"></svg></div>
+  <div class="scrollcue"><span>Scroll to watch the street change</span><i></i></div>
+</header>
 
-      <div class="sidebar-footer" id="sidebarSummary" aria-live="polite"></div>
-    </aside>
-
-    <!-- Main Column -->
-    <div class="main-area">
-      <!-- Offline indicator (auto-shown when browser goes offline) -->
-      <div id="offlineBanner" class="offline-banner" style="display:none" role="status">
-        <span data-icon="wifiOff" data-icon-size="16"></span>
-        <span>Offline mode — your saved commutes, refill logs &amp; reports still work locally.</span>
-      </div>
-
-      <!-- Sticky Top Bar -->
-      <header class="topbar">
-        <a href="#dashboard" class="brand">
-          <span class="brand-mark" data-icon="leaf" data-icon-size="19"></span>
-          <span>
-            GreenRoute Daily
-            <span class="brand-sub">Greener Commute</span>
-          </span>
-        </a>
-
-        <div class="topbar-actions">
-          <button type="button" class="btn btn-soft btn-sm no-print" id="headerDemoBtn" title="Load 3 sample commutes">
-            <span data-icon="sparkles" data-icon-size="16"></span>
-            <span>Try demo</span>
-          </button>
-          <button type="button" class="btn btn-secondary btn-icon no-print" id="themeToggle" aria-label="Switch to dark mode" title="Dark mode">
-            <span data-icon="moon" data-icon-size="19"></span>
-          </button>
-        </div>
-      </header>
-
-      <!-- Active View Container -->
-      <main id="appContent" class="page-content" tabindex="-1"></main>
-
-      <!-- Assumptions & Transparency Footer -->
-      <footer class="page-content app-footer" style="padding-top:16px;padding-bottom:24px;margin-top:0">
-        <div>
-          <strong>GreenRoute Daily</strong> • Runs 100% in your browser using <code>localStorage</code>. No login, no backend.
-        </div>
-        <div>
-          Assumptions: Petrol ~2.31 kg/L • Diesel ~2.68 kg/L • CNG ~2.70 kg/kg • India EV grid ~0.70 kg/kWh •
-          <a href="#settings">How we calculate this &amp; edit factors</a>
-        </div>
-      </footer>
+<section class="road" id="road">
+  <div class="road-in">
+    <p class="kicker" data-reveal>Every stop, counted</p>
+    <h2 class="sec-h" data-reveal>One road. Six stops.<br><span class="grad">Every single day.</span></h2>
+    <svg id="rsvg" viewBox="0 0 1000 560" role="img" aria-label="A bus travelling along a winding route with six stops">
+      <defs>
+        <linearGradient id="rg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient>
+      </defs>
+      <path id="roadBase" d="M 50 470 C 230 470, 250 250, 430 290 S 650 500, 780 360 S 900 140, 950 90" fill="none" stroke="#10302a" stroke-width="30" stroke-linecap="round"/>
+      <path d="M 50 470 C 230 470, 250 250, 430 290 S 650 500, 780 360 S 900 140, 950 90" fill="none" stroke="#1d4a3d" stroke-width="2" stroke-dasharray="10 14" stroke-linecap="round"/>
+      <path id="roadDraw" d="M 50 470 C 230 470, 250 250, 430 290 S 650 500, 780 360 S 900 140, 950 90" fill="none" stroke="url(#rg)" stroke-width="7" stroke-linecap="round"/>
+      <g id="stops"></g>
+      <g id="bus">
+        <g class="v v0"><circle cx="-18" cy="10" r="9" fill="#04201a" stroke="#fb923c" stroke-width="3"/><circle cx="18" cy="10" r="9" fill="#04201a" stroke="#fb923c" stroke-width="3"/><path d="M-18 10L-6 -8H10L18 10M-6 -8L-10 -16H-2M8 -8L14 -18H22" fill="none" stroke="#fb923c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="-8" y="-14" width="14" height="6" rx="3" fill="#f59e0b"/></g>
+        <g class="v v1"><rect x="-28" y="-14" width="56" height="26" rx="7" fill="#2dd4bf"/><rect x="-22" y="-9" width="11" height="9" rx="2" fill="#04201a"/><rect x="-7" y="-9" width="11" height="9" rx="2" fill="#04201a"/><rect x="9" y="-9" width="12" height="9" rx="2" fill="#04201a"/><circle cx="-14" cy="12" r="5" fill="#04201a" stroke="#2dd4bf" stroke-width="2"/><circle cx="14" cy="12" r="5" fill="#04201a" stroke="#2dd4bf" stroke-width="2"/></g>
+        <g class="v v2"><rect x="-26" y="-4" width="52" height="16" rx="7" fill="#34d399"/><path d="M-14 -4L-6 -16H10L18 -4Z" fill="#34d399"/><path d="M-8 -6L-3 -13H3V-6ZM6 -6V-13H9L13 -6Z" fill="#04201a" opacity=".7"/><circle cx="-14" cy="12" r="6" fill="#04201a" stroke="#34d399" stroke-width="2"/><circle cx="14" cy="12" r="6" fill="#04201a" stroke="#34d399" stroke-width="2"/><path d="M2 -2L-3 5H1L-1 10L5 2H1Z" fill="#fde047"/></g>
+      </g>
+    </svg>
+    <div class="hud">
+      <div><b><span id="km">11.0</span> km</b>tracked so far</div>
+      <div><b><span id="stopCount">6</span> / 6</b>stops passed</div>
+      <div><b id="mode">Petrol bike</b>vehicle right now</div>
     </div>
   </div>
+</section>
 
-  <!-- Mobile Bottom Navigation -->
-  <nav class="bottom-nav no-print" aria-label="Mobile navigation">
-    <a href="#dashboard" data-nav="dashboard">
-      <span data-icon="home" data-icon-size="20"></span>
-      <span>Home</span>
-    </a>
-    <a href="#capture" data-nav="capture">
-      <span data-icon="route" data-icon-size="20"></span>
-      <span>Route</span>
-    </a>
-    <a href="#refills" data-nav="refills">
-      <span data-icon="fuel" data-icon-size="20"></span>
-      <span>Refills</span>
-    </a>
-    <a href="#report" data-nav="report">
-      <span data-icon="fileText" data-icon-size="20"></span>
-      <span>Report</span>
-    </a>
-    <a href="#settings" data-nav="settings">
-      <span data-icon="settings" data-icon-size="20"></span>
-      <span>Prices</span>
-    </a>
-  </nav>
+<section class="scene" id="scene">
+  <div class="scene-head">
+    <p class="kicker">Same street, two futures</p>
+    <h2 class="sec-h">Scroll to turn it <span class="grad">green.</span></h2>
+  </div>
+  <div class="stage2">
+    <svg id="scn" viewBox="0 0 1600 640" preserveAspectRatio="xMidYMid meet" role="img" aria-label="One street shown twice: on the right it is smoggy with petrol traffic and dead trees, on the left it is clean with trees, an EV, a bus and a cyclist">
+      <defs>
+        <linearGradient id="skB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f2a24"/><stop offset=".7" stop-color="#8a7557"/><stop offset="1" stop-color="#b39a73"/></linearGradient>
+        <linearGradient id="skA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a3b4c"/><stop offset=".55" stop-color="#1b8f86"/><stop offset="1" stop-color="#a7f3d0"/></linearGradient>
+        <radialGradient id="sunG"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></radialGradient>
+        <linearGradient id="hz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b39a73" stop-opacity="0"/><stop offset=".6" stop-color="#b39a73" stop-opacity=".28"/><stop offset="1" stop-color="#b39a73" stop-opacity=".1"/></linearGradient>
+        <filter id="bl"><feGaussianBlur stdDeviation="14"/></filter>
+        <clipPath id="cl"><rect id="clr" x="0" y="0" width="800" height="640"/></clipPath>
+      </defs>
+      <g id="lb"></g>
+      <g id="la" clip-path="url(#cl)"></g>
+      <g id="dv" transform="translate(800 0)">
+        <line x1="0" y1="0" x2="0" y2="640" stroke="#fff" stroke-opacity=".85" stroke-width="3"/>
+        <g class="hd"><circle cx="0" cy="300" r="26" fill="#ecfdf5"/><path d="M-9 300l6-7v14zM9 300l-6-7v14z" fill="#04201a"/></g>
+      </g>
+    </svg>
+  </div>
+  <div class="hud2" aria-live="off">
+    <div><b id="sv1">&#8377;0</b><small>saved every month</small></div>
+    <div><b id="sv2">0 kg</b><small>CO&#8322; avoided a month</small></div>
+    <div><b id="sv3">0</b><small>trees' worth of CO&#8322; a year</small></div>
+  </div>
+  <p class="sc-note">Sample commute: petrol bike switched to an EV scooter, 11 km each way. Your own report shows your numbers.</p>
+</section>
 
-  <!-- External CDN Libraries (graceful offline fallbacks included in JS) -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" crossorigin=""></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<section class="hs" id="savings">
+  <div class="hs-pin">
+    <div class="track">
+      <div class="intro-card">
+        <p class="kicker">Your savings, ranked</p>
+        <div class="big"><span class="cnt" data-to="1330" data-pre="&#8377;">&#8377;1,330</span></div>
+        <h2 class="sec-h" style="font-size:clamp(1.6rem,3.2vw,2.6rem)">saved every month with the best switch.</h2>
+        <p class="muted" style="margin-top:14px">Keep scrolling &rarr;</p>
+      </div>
 
-  <!-- App Modules (classic scripts so it runs cleanly on file://, Netlify, and GitHub Pages) -->
-  <script src="config.js"></script>
-  <script src="icons.js"></script>
-  <script src="utils.js"></script>
-  <script src="storage.js"></script>
-  <script src="demo-data.js"></script>
-  <script src="emissions.js"></script>
-  <script src="routing.js"></script>
-  <script src="alternatives.js"></script>
-  <script src="charts.js"></script>
-  <script src="dashboard.js"></script>
-  <script src="capture.js"></script>
-  <script src="refills.js"></script>
-  <script src="report.js"></script>
-  <script src="settings.js"></script>
-  <script src="app.js"></script>
-<script src="scene-bg.js"></script>
+      <article class="rec">
+        <div>
+          <span class="tag">#1 &middot; Greenest and cheapest</span>
+          <h3>Switch to an EV scooter</h3>
+          <p class="muted">Same route, charged at home. The lowest cost per km on this commute.</p>
+        </div>
+        <div>
+          <div class="saves">
+            <div><small>You save</small><b class="cnt" data-to="1330" data-pre="&#8377;" data-suf="/mo">&#8377;1,330/mo</b></div>
+            <div><small>CO&#8322; avoided</small><b class="cnt" data-to="20" data-suf=" kg/mo">20 kg/mo</b></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="rec">
+        <div>
+          <span class="tag">#2 &middot; No vehicle to maintain</span>
+          <h3>Take the city bus or metro</h3>
+          <p class="muted">Share the ride and the emissions. A monthly pass beats daily fuel.</p>
+        </div>
+        <div>
+          <div class="saves">
+            <div><small>You save</small><b class="cnt" data-to="430" data-pre="&#8377;" data-suf="/mo">&#8377;430/mo</b></div>
+            <div><small>CO&#8322; avoided</small><b class="cnt" data-to="15" data-suf=" kg/mo">15 kg/mo</b></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="rec">
+        <div>
+          <span class="tag">#3 &middot; Zero cost to start</span>
+          <h3>Fix the mileage gap</h3>
+          <p class="muted">Refill logs show 41 km/L against a claimed 52. A service and correct tyre pressure close part of it.</p>
+        </div>
+        <div>
+          <div class="saves">
+            <div><small>You save</small><b class="cnt" data-to="310" data-pre="&#8377;" data-suf="/mo">&#8377;310/mo</b></div>
+            <div><small>CO&#8322; avoided</small><b class="cnt" data-to="7" data-suf=" kg/mo">7 kg/mo</b></div>
+          </div>
+        </div>
+      </article>
+
+      <div class="intro-card" style="width:min(380px,80vw)">
+        <p class="note">Sample figures for the demo petrol bike commute. The live report in the app uses your own routes, refills and local fuel prices.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marq" aria-hidden="true"><div class="marq-t" id="mq"></div></div>
+
+<section class="final">
+  <div class="blob b1" style="left:5vw;top:5vh"></div>
+  <div class="blob b2" style="right:5vw;top:30vh"></div>
+  <div class="final-in">
+    <p class="kicker" data-reveal>Your turn</p>
+    <h2 class="sec-h" data-reveal style="font-size:clamp(2.4rem,7vw,6rem)">See what your commute<br><span class="grad">really costs.</span></h2>
+    <p class="lead" data-reveal>Load the demo commutes in one click, or add your own route and refill log.</p>
+    <div class="cta-row" data-reveal>
+      <a class="btn primary" href="app.html#dashboard">Open GreenRoute Daily</a>
+      <a class="btn" href="app.html#capture">Capture a route</a>
+    </div>
+  </div>
+</section>
+
+<footer>Built for the ATLAS Hackathon by SkillTech University &middot; Problem SS2: Greener Commute Planner</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  /* ===== EDIT THESE NUMBERS TO MATCH YOUR APP'S REPORT ===== */
+  var ROAD_KM = 11;
+  var STOPS = [
+    {f:0,   name:'Home'},
+    {f:.2,  name:'Market Cross'},
+    {f:.4,  name:'Lake Road'},
+    {f:.6,  name:'Tech Park'},
+    {f:.8,  name:'Metro Stn'},
+    {f:1,   name:'Office'}
+  ];
+  var MARQUEE = ['\u20B9 saved','kg CO\u2082 avoided','trees planted','stops tracked','refills logged','cheaper routes','greener routes'];
+
+  /* ===== helpers ===== */
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  function skyline(id,seed,minH,maxH,fill,lights){
+    var svg=document.getElementById(id),r=rng(seed),x=0,h='';
+    while(x<1200){
+      var w=30+r()*60,bh=minH+r()*(maxH-minH);
+      h+='<rect x="'+x+'" y="'+(300-bh)+'" width="'+w+'" height="'+bh+'" fill="'+fill+'"/>';
+      if(lights){for(var k=0;k<bh/28;k++){if(r()>.55){h+='<rect x="'+(x+6+r()*(w-16))+'" y="'+(300-bh+8+k*24)+'" width="5" height="7" fill="#fde68a" opacity="'+(.3+r()*.5)+'"/>'}}}
+      x+=w+r()*6;
+    }
+    svg.innerHTML=h;
+  }
+  skyline('sk1',11,90,200,'#51463a',false);
+  skyline('sk2',23,60,150,'#3d352c',false);
+  skyline('sk3',37,40,110,'#27221c',true);
+
+  /* marquee (items twice for a seamless loop) */
+  var mq=document.getElementById('mq'),mh='';
+  for(var rep=0;rep<2;rep++){MARQUEE.forEach(function(t,i){mh+='<span class="'+(i%2===0?'f':'')+'">'+t+'</span><span class="f">\u2726</span>'})}
+  mq.innerHTML=mh;
+
+  /* road stops */
+  var path=document.getElementById('roadDraw'),len=path.getTotalLength();
+  var bus=document.getElementById('bus'),vehs=bus.querySelectorAll('.v'),modeEl=document.getElementById('mode'),MODES=['Petrol bike','City bus','EV car'],kmEl=document.getElementById('km'),cntEl=document.getElementById('stopCount');
+  var stopsG=document.getElementById('stops'),stops=[];
+  STOPS.forEach(function(s,i){
+    var p=path.getPointAtLength(s.f*len);
+    var g=document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('class','stop');
+    var up=i%2===0;
+    g.innerHTML='<circle cx="'+p.x+'" cy="'+p.y+'" r="10"/><text class="lbl" x="'+p.x+'" y="'+(p.y+(up?-26:46))+'">'+s.name+'</text>';
+    stopsG.appendChild(g);
+    stops.push({f:s.f,el:g});
+  });
+  function roadUpdate(p){
+    path.style.strokeDashoffset=len*(1-p);
+    var L=len*p,a=path.getPointAtLength(Math.max(0,L-1)),b=path.getPointAtLength(Math.min(len,L+1)),pt=path.getPointAtLength(L);
+    var ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+    bus.setAttribute('transform','translate('+pt.x+' '+pt.y+') rotate('+ang+')');
+    kmEl.textContent=(ROAD_KM*p).toFixed(1);
+    var n=0;
+    stops.forEach(function(s){var on=p>=s.f-.005;if(on)n++;s.el.classList.toggle('on',on);s.el.classList.toggle('off',!on)});
+    cntEl.textContent=n;
+    var vi=p<.34?0:p<.67?1:2;
+    for(var q=0;q<vehs.length;q++){vehs[q].style.display=q===vi?'inline':'none'}
+    modeEl.textContent=MODES[vi];
+  }
+  roadUpdate(1); /* default: full road, everything visible (used if animations are off) */
+
+  function fmt(el,v){el.textContent=(el.dataset.pre||'')+Math.round(v).toLocaleString('en-IN')+(el.dataset.suf||'')}
+  function count(el){var o={v:0};fmt(el,0);gsap.to(o,{v:+el.dataset.to,duration:1.6,ease:'power2.out',onUpdate:function(){fmt(el,o.v)}})}
+
+  /* ===== split scene: same street, today vs the GreenRoute way ===== */
+  var scn=(function(){
+    var LB=document.getElementById('lb'),LA=document.getElementById('la'),GY=470;
+    var wh='<circle cx="-28" cy="-10" r="10" fill="#0d1110"/><circle cx="28" cy="-10" r="10" fill="#0d1110"/><circle cx="-28" cy="-10" r="4" fill="#9aa5a1"/><circle cx="28" cy="-10" r="4" fill="#9aa5a1"/>';
+    function puff(px,py){var c='<circle cx="'+px+'" cy="'+py+'" r="6" fill="#5b554b"/>';return '<g class="pf">'+c+c+c+'</g>'}
+    function car(c,ev){return '<rect x="-46" y="-32" width="92" height="22" rx="9" fill="'+c+'"/><path d="M-26 -32L-12 -52H18L32 -32Z" fill="'+c+'"/><path d="M-17 -34L-9 -48H3V-34ZM8 -34V-48H15L25 -34Z" fill="#dff6ef" opacity=".85"/>'+wh+(ev?'<path d="M2 -30L-5 -20H0L-3 -12L6 -24H1Z" fill="#fde047"/>':puff(-52,-14))}
+    function truck(c){return '<rect x="-76" y="-64" width="86" height="50" rx="4" fill="#6b6459"/><rect x="14" y="-46" width="42" height="32" rx="5" fill="'+c+'"/><path d="M34 -44H46L56 -30H34Z" fill="#cfd8d3" opacity=".7"/><circle cx="-52" cy="-10" r="10" fill="#0d1110"/><circle cx="-26" cy="-10" r="10" fill="#0d1110"/><circle cx="38" cy="-10" r="10" fill="#0d1110"/>'+puff(-80,-20)}
+    function bus(c,old){var w='';for(var i=0;i<5;i++){w+='<rect x="'+(-54+i*22)+'" y="-42" width="16" height="14" rx="3" fill="#dff6ef" opacity=".8"/>'}return '<rect x="-64" y="-50" width="128" height="40" rx="9" fill="'+c+'"/>'+w+'<circle cx="-38" cy="-10" r="10" fill="#0d1110"/><circle cx="38" cy="-10" r="10" fill="#0d1110"/>'+(old?puff(-70,-16):'<rect x="-60" y="-24" width="120" height="3" fill="#ecfdf5" opacity=".6"/>')}
+    function moto(c,ev){return '<circle cx="-22" cy="-9" r="9" fill="none" stroke="#0d1110" stroke-width="5"/><circle cx="22" cy="-9" r="9" fill="none" stroke="#0d1110" stroke-width="5"/><path d="M-22 -9L-8 -26H8L22 -9M6 -26L10 -40H18" fill="none" stroke="'+c+'" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-48" r="7" fill="#e5e7eb"/><rect x="-6" y="-42" width="12" height="16" rx="5" fill="#1f2937"/>'+(ev?'':puff(-30,-12))}
+    function cyc(c){return '<circle cx="-20" cy="-10" r="10" fill="none" stroke="#e5e7eb" stroke-width="3"/><circle cx="20" cy="-10" r="10" fill="none" stroke="#e5e7eb" stroke-width="3"/><path d="M-20 -10L-4 -28H10L20 -10M-4 -28L-8 -10H4M10 -28L8 -36" fill="none" stroke="'+c+'" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-48" r="7" fill="#f1f5f9"/><path d="M-3 -41L-4 -28M0 -41L8 -34" stroke="'+c+'" stroke-width="6" stroke-linecap="round"/>'}
+    function veh(svg,y,d,o){return '<g class="veh" data-d="'+d+'" data-o="'+o+'" transform="translate('+Math.round(-230+o*2060)+' '+y+')">'+svg+'</g>'}
+    function blds(pal,sol){
+      var r=rng(7),x=0,h='';
+      while(x<1600){
+        var w=70+r()*50,bh=120+r()*170,col=pal[Math.floor(r()*pal.length)],so=r()>.5;
+        h+='<rect x="'+x+'" y="'+(GY-bh)+'" width="'+w+'" height="'+bh+'" fill="'+col+'"/>';
+        if(sol&&so){h+='<rect x="'+(x+6)+'" y="'+(GY-bh-9)+'" width="'+(w-12)+'" height="9" rx="3" fill="#4ade80"/>'}
+        for(var yy=GY-bh+16;yy<GY-18;yy+=28){for(var xx=x+10;xx<x+w-14;xx+=22){var on=r()>(sol?.3:.8);h+='<rect x="'+xx+'" y="'+yy+'" width="9" height="13" rx="2" fill="'+(on?(sol?'#fde68a':'#e9c46a'):'#000')+'" opacity="'+(on?.85:.18)+'"/>'}}
+        x+=w+4+r()*8;
+      }
+      return h;
+    }
+    var TX=[90,260,430,610,780,950,1120,1290,1470],SZ=[1,.9,1.1,.95,1.05,.9,1.1,1,.95];
+    function dead(x,i){return '<g transform="translate('+(x-55)+' '+(GY-165)+') scale(.55)"><use href="#tk'+(i%4)+'"/><use href="#td'+(i%4)+'"/></g>'}
+    function lush(x,i){return '<g transform="translate('+x+' '+GY+')"><g class="gr" data-i="'+i+'"><g transform="translate(-55 -165) scale(.55)"><use href="#tk'+(i%4)+'"/><use href="#tl'+(i%4)+'"/></g></g></g>'}
+    var i,t,d,cl='',fac='',dt='',lt='';
+    for(i=0;i<TX.length;i++){dt+=dead(TX[i],i);lt+=lush(TX[i],i)}
+    for(i=0;i<5;i++){cl+='<ellipse cx="'+(120+i*330)+'" cy="'+(90+(i%2)*60)+'" rx="150" ry="55" fill="#8a7456" opacity=".55" filter="url(#bl)"/>'}
+    fac='<rect x="1140" y="'+(GY-120)+'" width="150" height="120" fill="#3a342c"/><rect x="1160" y="'+(GY-230)+'" width="26" height="112" fill="#4a4238"/><rect x="1230" y="'+(GY-200)+'" width="26" height="82" fill="#4a4238"/><circle class="fm" cx="1173" cy="'+(GY-235)+'" r="16" fill="#5b554b"/><circle class="fm" cx="1173" cy="'+(GY-235)+'" r="16" fill="#5b554b"/><circle class="fm" cx="1243" cy="'+(GY-205)+'" r="14" fill="#5b554b"/><circle class="fm" cx="1243" cy="'+(GY-205)+'" r="14" fill="#5b554b"/>';
+    var roadB='<rect y="'+GY+'" width="1600" height="170" fill="#2a2926"/><rect y="'+GY+'" width="1600" height="36" fill="#3a3731"/><path d="M0 538H1600M0 590H1600" stroke="#8d8574" stroke-width="3" stroke-dasharray="26 22" opacity=".6"/><path d="M120 520l30 14 20-6M600 600l24-10 30 12M1100 560l26 12 22-8" stroke="#1b1a18" stroke-width="3" fill="none"/>';
+    var roadA='<rect y="'+GY+'" width="1600" height="170" fill="#17302a"/><rect y="'+GY+'" width="1600" height="36" fill="#166534"/><path d="M0 538H1600M0 590H1600" stroke="#d1fae5" stroke-width="3" stroke-dasharray="26 22" opacity=".7"/>';
+    var tur='';[1000,1440].forEach(function(x){tur+='<path d="M'+x+' '+GY+'L'+x+' 300" stroke="#e2f5ee" stroke-width="7"/><g class="rot" data-c="'+x+' 300"><path d="M'+x+' 300V220M'+x+' 300L'+(x+70)+' 340M'+x+' 300L'+(x-70)+' 340" stroke="#f8fffc" stroke-width="6" stroke-linecap="round"/></g>'});
+    var clA='<ellipse class="cld" cx="300" cy="100" rx="90" ry="26" fill="#fff" opacity=".8"/><ellipse class="cld" cx="620" cy="160" rx="110" ry="30" fill="#fff" opacity=".7"/><ellipse class="cld" cx="1050" cy="90" rx="100" ry="28" fill="#fff" opacity=".8"/>';
+    LB.innerHTML='<rect width="1600" height="640" fill="url(#skB)"/><circle cx="1300" cy="140" r="44" fill="#d8b27a" opacity=".55"/>'+cl+blds(['#3d372f','#4a4238','#554b3e'],false)+fac+roadB+dt
+      +veh(truck('#9a8a6a'),566,30,.05)+veh(car('#8c3b2f'),566,24,.38)+veh(moto('#b45309'),566,19,.7)+veh(bus('#b45309',true),618,34,.2)+veh(car('#4b5563'),618,26,.58)+veh(car('#a16207'),618,22,.88)
+      +'<rect y="200" width="1600" height="440" fill="url(#hz)"/><text class="sc-lbl" x="1560" y="52" text-anchor="end" fill="#e7d3ac">TODAY</text>';
+    LA.innerHTML='<rect width="1600" height="640" fill="url(#skA)"/><circle cx="1300" cy="130" r="120" fill="url(#sunG)"/><circle cx="1300" cy="130" r="46" fill="#fbbf24"/>'+clA+blds(['#0f4a3a','#13624a','#0c3a46'],true)+tur+roadA+lt
+      +veh(car('#34d399',true),566,14,.1)+veh(bus('#2dd4bf',false),566,20,.55)+veh(car('#60a5fa',true),618,17,.3)+veh(moto('#a3e635',true),618,13,.8)+veh(cyc('#fb923c'),500,26,.2)+veh(cyc('#f472b6'),500,26,.7)
+      +'<text class="sc-lbl" x="40" y="52" fill="#ecfdf5">THE GREENROUTE WAY</text>';
+    var clr=document.getElementById('clr'),dv=document.getElementById('dv'),grs=LA.querySelectorAll('.gr');
+    var s1=document.getElementById('sv1'),s2=document.getElementById('sv2'),s3=document.getElementById('sv3');
+    function setP(p){
+      var dx=p*1600;
+      clr.setAttribute('width',dx);dv.setAttribute('transform','translate('+dx+' 0)');
+      for(var j=0;j<grs.length;j++){var k=Math.max(0,Math.min(1,(dx-TX[j])/150+.25));k=k*k*(3-2*k);grs[j].setAttribute('transform','scale('+(k*SZ[j]).toFixed(3)+')')}
+      s1.textContent='\u20B9'+Math.round(1330*p).toLocaleString('en-IN');
+      s2.textContent=Math.round(20*p)+' kg';
+      s3.textContent=Math.round(11*p);
+    }
+    function run(){
+      document.querySelectorAll('#scn .veh').forEach(function(el){var dd=+el.dataset.d,o=+el.dataset.o;gsap.fromTo(el,{x:-230},{x:1830,duration:dd,ease:'none',repeat:-1,delay:-dd*o})});
+      document.querySelectorAll('#scn .pf').forEach(function(g){gsap.fromTo(g.children,{x:0,y:0,scale:.6,opacity:.75,transformOrigin:'50% 50%'},{x:-38,y:-18,scale:2.2,opacity:0,duration:1.3,ease:'none',repeat:-1,stagger:.43})});
+      gsap.fromTo('#scn .fm',{y:0,scale:.7,opacity:.8,transformOrigin:'50% 50%'},{y:-110,x:30,scale:3,opacity:0,duration:4,ease:'none',repeat:-1,stagger:1});
+      document.querySelectorAll('#scn .rot').forEach(function(g){gsap.to(g,{rotation:360,svgOrigin:g.dataset.c,duration:6,ease:'none',repeat:-1})});
+      gsap.to('#scn .cld',{x:90,duration:18,ease:'sine.inOut',yoyo:true,repeat:-1,stagger:2});
+    }
+    setP(.55);
+    return {setP:setP,run:run,kit:{car:car,truck:truck,bus:bus,moto:moto,cyc:cyc}};
+  })();
+
+  /* ===== living world: sky, sun, birds, side trees, road traffic ===== */
+  var world=(function(){
+    var svg=document.getElementById('wsv'),sideEl=document.getElementById('wside'),smog=document.getElementById('wa'),K=scn.kit;
+    function lerp(a,b,t){return a+(b-a)*t}
+    function cl(x){return x<0?0:x>1?1:x}
+    function hx(c){return [parseInt(c.substr(1,2),16),parseInt(c.substr(3,2),16),parseInt(c.substr(5,2),16)]}
+    function mix(a,b,t){var A=hx(a),B=hx(b);return 'rgb('+Math.round(lerp(A[0],B[0],t))+','+Math.round(lerp(A[1],B[1],t))+','+Math.round(lerp(A[2],B[2],t))+')'}
+    function wv(svgs,y,d,o,sc){return '<g class="wv" data-d="'+d+'" data-o="'+o+'" transform="translate('+Math.round(-230+o*2060)+' '+y+')"><g transform="scale('+sc+')">'+svgs+'</g></g>'}
+    var h='<defs><radialGradient id="wsg"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></radialGradient><linearGradient id="wrg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1000"><stop offset="0" stop-color="#fff3b0" stop-opacity=".32"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient><filter id="wbl"><feGaussianBlur stdDeviation="16"/></filter></defs>';
+    var rays='';[-72,-52,-34,-17,0,17,34,52,72].forEach(function(a,q){rays+='<path d="M0 0L'+(-18-q%3*10)+' 1000L'+(18+q%3*10)+' 1000Z" fill="url(#wrg)" transform="rotate('+a+')"/>'});
+    h+='<g id="wsun"><g id="wrays" style="mix-blend-mode:screen;filter:blur(7px)">'+rays+'</g><circle id="wglow" r="200" fill="url(#wsg)"/><circle id="wdisc" r="48"/></g>';
+    var i,cs='',cc='',r=rng(3),x=0,bl='';
+    for(i=0;i<5;i++){cs+='<ellipse class="wc" cx="'+(100+i*350)+'" cy="'+(150+(i%2)*90)+'" rx="170" ry="55" fill="#8a7456" opacity=".6"/>'}
+    for(i=0;i<4;i++){cc+='<g class="wc" opacity=".85"><ellipse cx="'+(150+i*420)+'" cy="'+(130+(i%2)*80)+'" rx="95" ry="26" fill="#fff"/><ellipse cx="'+(110+i*420)+'" cy="'+(145+(i%2)*80)+'" rx="60" ry="20" fill="#fff"/></g>'}
+    h+='<g id="wcs" filter="url(#wbl)">'+cs+'</g><g id="wcc">'+cc+'</g>';
+    while(x<1600){var w2=40+r()*70,bh=40+r()*130;bl+='<rect x="'+x+'" y="'+(730-bh)+'" width="'+w2+'" height="'+bh+'"/>';x+=w2+3}
+    h+='<g id="wcity">'+bl+'</g>';
+    h+='<path id="wh1" d="M-100 760C100 650 360 730 600 690S980 620 1220 690 1500 680 1700 720V900H-100Z"/><path id="wh2" d="M-100 800C200 740 460 790 760 760S1200 740 1700 790V900H-100Z"/>';
+    h+='<rect id="wroad" y="808" width="1600" height="92"/><path d="M0 810H1600" stroke="#cbd5e1" stroke-opacity=".35" stroke-width="3"/><path d="M0 855H1600" stroke="#e2e8f0" stroke-opacity=".55" stroke-width="3" stroke-dasharray="30 24"/>';
+    h+='<g id="wpet">'+wv(K.truck('#9a8a6a'),852,30,.05,.72)+wv(K.car('#8c3b2f'),894,22,.3,.95)+wv(K.moto('#b45309'),852,18,.6,.8)+wv(K.bus('#b45309',true),894,32,.8,.9)+wv(K.car('#4b5563'),852,25,.42,.78)+'</g>';
+    h+='<g id="weco">'+wv(K.car('#34d399',true),894,15,.15,.95)+wv(K.bus('#2dd4bf',false),852,22,.5,.78)+wv(K.car('#60a5fa',true),852,17,.78,.75)+wv(K.moto('#a3e635',true),894,13,.4,.85)+wv(K.cyc('#fb923c'),886,30,.2,1)+wv(K.cyc('#f472b6'),886,30,.7,1)+'</g>';
+    var bd='';
+    for(i=0;i<8;i++){bd+='<g class="bd" data-i="'+i+'" opacity="0"><g class="wg" style="animation-delay:-'+(i*.13).toFixed(2)+'s"><path d="M0 0Q-9 -10 -22 -2M0 0Q9 -10 22 -2" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/></g></g>'}
+    h+='<g id="wbirds">'+bd+'</g>';
+    svg.innerHTML=h;
+    var $=function(id){return document.getElementById(id)};
+    var disc=$('wdisc'),rays2=$('wrays'),mist=document.getElementById('wmist'),glow=$('wglow'),sun=$('wsun'),cs2=$('wcs'),cc2=$('wcc'),city=$('wcity'),h1=$('wh1'),h2=$('wh2'),road=$('wroad'),pet=$('wpet'),eco=$('weco'),birds=svg.querySelectorAll('.bd');
+
+    /* side trees: two columns each side (near = big and fast, far = small and slow) */
+    /* ===== forest: scattered trees in three depth layers (far hazy, mid, near blurred) ===== */
+    var PAL=['#173f24','#1f5229','#2a6a31','#378039','#4a983f','#63ae4d','#82c35f'];
+    var PAL2=['#0f2f1b','#16422a','#1e5631','#2b6b3b'];
+    var WID=[1,1.25,.85,1.1];
+    function mkTree(v){
+      var r=rng(100+v*31),tk='',tw='',tips=[],fo='',blobs=[],i,wid=WID[v];
+      function br(x,y,a,len,wd,d){
+        var x2=x+Math.sin(a)*len,y2=y-Math.cos(a)*len;
+        var seg='<path d="M'+x.toFixed(1)+' '+y.toFixed(1)+'L'+x2.toFixed(1)+' '+y2.toFixed(1)+'" stroke-width="'+Math.max(.6,wd).toFixed(1)+'"/>';
+        if(d<=2){tk+=seg}else{tw+=seg}
+        if(d===3||d===4){tips.push([x2,y2,d])}
+        if(d>=5){return}
+        var n=d===0?3:(r()>.5?3:2);
+        for(var k=0;k<n;k++){br(x2,y2,a+(k-(n-1)/2)*(.5+r()*.35)+(r()-.5)*.3,len*(.64+r()*.12),wd*.62,d+1)}
+      }
+      br(100,222,0,54+v*4,9,0);
+      tips.forEach(function(t){var n=t[2]===3?3:2;for(var q=0;q<n;q++){blobs.push([t[0]+(r()-.5)*26,t[1]+(r()-.5)*24,13+r()*14])}});
+      for(i=0;i<16;i++){blobs.push([100+(r()-.5)*110,150+(r()-.5)*90,17+r()*14])}
+      blobs=blobs.map(function(b){return [Math.max(14,Math.min(186,100+(b[0]-100)*wid)),Math.max(22,Math.min(262,b[1])),b[2]]});
+      function c(x,y,rad,f,o){return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+rad.toFixed(1)+'" fill="'+f+'" opacity="'+o+'"/>'}
+      blobs.forEach(function(b){fo+=c(b[0],b[1]+3,b[2]*1.25,PAL[r()>.5?0:1],.96)});
+      blobs.forEach(function(b){var lt=(1-(b[0]-30)/150)*.5+(1-(b[1]-50)/200)*.5+(r()-.5)*.35,ix=Math.max(1,Math.min(5,Math.round(lt*6)));fo+=c(b[0],b[1],b[2],PAL[ix],1);b.push(ix)});
+      blobs.forEach(function(b){fo+=c(b[0]-b[2]*.3,b[1]-b[2]*.35,b[2]*.55,PAL[Math.min(6,b[3]+2)],.9)});
+      blobs.forEach(function(b,q){if(q%2){for(var s=0;s<2;s++){var an=r()*6.28;fo+=c(b[0]+Math.cos(an)*b[2]*.9,b[1]+Math.sin(an)*b[2]*.9,2+r()*2.4,PAL[Math.min(6,b[3]+1+(r()>.5?1:0))],.95)}}});
+      return {
+        tk:'<path d="M88 300C92 262 95 238 96 218H104C105 238 108 262 112 300Z" fill="url(#trg)"/><path d="M96 296L97 230M101 296L101 226M106 294L105 232" stroke="#2c2016" stroke-opacity=".35" fill="none"/><g stroke="#4a3623" stroke-linecap="round" fill="none">'+tk+'</g>',
+        td:'<g stroke="#5e4c3c" stroke-linecap="round" fill="none">'+tw+'</g>',
+        tl:fo};
+    }
+    function mkPine(v){
+      var r=rng(500+v*13),tw='',fo='',t,i;
+      function tier(cy,hw,hh,sx,sy){
+        var R=[],L=[],k,f,xk,yk;
+        for(k=1;k<=4;k++){f=k/4;xk=hw*f*(1+(r()-.5)*.22);yk=-hh+(hh+8)*f;R.push([xk,yk]);L.push([-hw*f*(1+(r()-.5)*.22),yk]);
+          if(k<4){R.push([xk*.8,yk+(hh+8)/4*.5]);L.push([-xk*.8,yk+(hh+8)/4*.5])}}
+        var P=[[0,-hh]].concat(R,[[hw*.5,4],[0,7],[-hw*.5,4]],L.reverse());
+        return 'M'+P.map(function(p){return (100+p[0]*sx).toFixed(1)+' '+(cy+p[1]*sy).toFixed(1)}).join('L')+'Z';
+      }
+      for(i=0;i<14;i++){var yy=150+i*10,d=(i%2?1:-1)*(12+r()*20);tw+='<path d="M100 '+yy+'L'+(100+d)+' '+(yy-8-r()*6)+'" stroke-width="1.4"/>'}
+      for(t=0;t<9;t++){
+        var cy=64+t*22,hw=15+t*8.5,hh=34+t*2;
+        var p=tier(cy,hw,hh,1,1);
+        fo+='<path d="'+p+'" fill="'+PAL2[1+(t%2)]+'"/>';
+        fo+='<path d="'+p+'" transform="translate('+(-hw*.16).toFixed(1)+' -2) scale(.72 .92)" transform-origin="100 '+cy+'" fill="'+PAL2[3]+'" opacity=".55"/>';
+      }
+      return {
+        tk:'<path d="M95 300C97 270 98 240 99 110H101C102 240 103 270 105 300Z" fill="url(#trg)"/>',
+        td:'<g stroke="#5e4c3c" stroke-linecap="round" fill="none">'+tw+'</g>',
+        tl:fo};
+    }
+    var tdefs='<linearGradient id="trg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7d5d3f"/><stop offset=".55" stop-color="#4f3a26"/><stop offset="1" stop-color="#2f2217"/></linearGradient>',tv;
+    for(tv=0;tv<6;tv++){var T=tv<4?mkTree(tv):mkPine(tv);tdefs+='<g id="tk'+tv+'">'+T.tk+'</g><g id="td'+tv+'">'+T.td+'</g><g id="tl'+tv+'">'+T.tl+'</g>'}
+    var dsv=document.createElementNS('http://www.w3.org/2000/svg','svg');dsv.setAttribute('width','0');dsv.setAttribute('height','0');dsv.setAttribute('style','position:absolute');dsv.setAttribute('aria-hidden','true');
+    dsv.innerHTML='<defs>'+tdefs+'</defs>';document.getElementById('world').appendChild(dsv);
+    function treeSvg(v){return '<svg viewBox="0 0 200 300"><use href="#tk'+v+'"/><g class="td"><use href="#td'+v+'"/></g><g class="tl"><use href="#tl'+v+'"/></g></svg>'}
+    var LAY=[{n:12,sp:.35,sc:.5,op:.55,bl:1.2,br:1,zn:0,z:1},{n:10,sp:.7,sc:.85,op:.93,bl:0,br:1,zn:1,z:2},{n:6,sp:1.25,sc:1.7,op:1,bl:3.5,br:.72,zn:2,z:3}];
+    var fr=rng(77),trees=[],idx=0;
+    LAY.forEach(function(L){for(var k=0;k<L.n;k++){
+      var left=fr()>.5,x;
+      if(L.zn===0){x=fr()<.7?(left?fr()*28:72+fr()*28):28+fr()*44}else if(L.zn===1){x=left?fr()*26:74+fr()*26}else{x=left?-8+fr()*14:94+fr()*14}
+      var v=fr()<.3?4+Math.floor(fr()*2):Math.floor(fr()*4);
+      var el=document.createElement('div');el.className='wt';el.style.opacity=L.op;el.style.zIndex=L.z;
+      el.style.filter=(L.bl?'blur('+L.bl+'px) ':'')+(L.br<1?'brightness('+L.br+')':'');
+      el.innerHTML=treeSvg(v);
+      var sv=el.firstChild;sv.style.animationDelay='-'+(fr()*6).toFixed(1)+'s';sv.style.animationDuration=(5+fr()*4).toFixed(1)+'s';
+      sideEl.appendChild(el);
+      trees.push({el:el,L:L,x:x,ph:fr(),gap:.2+fr(),rs:.85+fr()*.4,fl:fr()>.5?-1:1,ix:idx++%6,td:el.querySelector('.td'),tl:el.querySelector('.tl')});
+    }});
+    var W=1440,wNow=0,sNow=0,scale=1;
+    function size(){W=window.innerWidth;scale=W<700?.62:1}
+    function place(){
+      var vh=window.innerHeight,g=.74+.38*cl(wNow);
+      for(var j=0;j<trees.length;j++){
+        var t=trees[j],w=Math.max(90,Math.min(230,W*.15))*scale*t.L.sc*t.rs,th=w*1.5,loop=vh+2*th+t.gap*th;
+        var y=(((t.ph*loop-sNow*t.L.sp)%loop)+loop)%loop-th;
+        t.el.style.width=w.toFixed(0)+'px';t.el.style.left=t.x.toFixed(1)+'vw';t.el.style.marginLeft=(-w/2).toFixed(0)+'px';
+        t.el.style.transform='translate3d(0,'+y.toFixed(1)+'px,0) scale('+(g*t.fl).toFixed(3)+','+g.toFixed(3)+')';
+        var lo=cl(wNow*1.5-t.ix*.09);t.tl.style.opacity=lo.toFixed(2);t.td.style.opacity=(1-lo).toFixed(2);
+      }
+    }
+    function update(w,sy){
+      wNow=w;sNow=sy;
+      smog.style.opacity=(1-w).toFixed(3);
+      var p=cl(w*1.1);
+      sun.setAttribute('transform','translate('+lerp(300,1150,p).toFixed(0)+' '+lerp(700,170,Math.pow(p,.85)).toFixed(0)+')');
+      disc.setAttribute('fill',mix('#d99a52','#fbbf24',w));disc.setAttribute('opacity',lerp(.55,1,w).toFixed(2));glow.setAttribute('opacity',lerp(.2,.95,w).toFixed(2));
+      cs2.setAttribute('opacity',(1-w*.9).toFixed(2));cc2.setAttribute('opacity',w.toFixed(2));
+      city.setAttribute('fill',mix('#3a342c','#0f4a3a',w));city.setAttribute('opacity',.85);
+      h1.setAttribute('fill',mix('#2b2a22','#1f7a4a',w));h2.setAttribute('fill',mix('#201f1a','#14603a',w));
+      road.setAttribute('fill',mix('#2a2926','#17302a',w));
+      pet.setAttribute('opacity',cl(1-w*1.6).toFixed(2));eco.setAttribute('opacity',cl(w*1.6-.15).toFixed(2));
+      for(var b=0;b<birds.length;b++){birds[b].setAttribute('opacity',cl(w*6-b*.5).toFixed(2))}
+      rays2.setAttribute('opacity',(cl(w*1.3-.2)*.9).toFixed(2));mist.style.opacity=(cl(w*1.2)*.9).toFixed(2);
+      place();
+    }
+    var tws=[];
+    function run(){
+      svg.querySelectorAll('.wv').forEach(function(el){var d=+el.dataset.d,o=+el.dataset.o;tws.push(gsap.fromTo(el,{x:-230},{x:1830,duration:d,ease:'none',repeat:-1,delay:-d*o}))});
+      svg.querySelectorAll('.pf').forEach(function(g){tws.push(gsap.fromTo(g.children,{x:0,y:0,scale:.6,opacity:.75,transformOrigin:'50% 50%'},{x:-38,y:-18,scale:2.2,opacity:0,duration:1.3,ease:'none',repeat:-1,stagger:.43}))});
+      birds.forEach(function(b,k){var y0=110+((k*83)%300),rr=((k*37)%10)/10;gsap.set(b,{scale:.75+rr*.8});tws.push(gsap.fromTo(b,{x:-80,y:y0},{x:1700,y:y0-40+rr*90,duration:15+rr*12,ease:'none',repeat:-1,delay:-rr*25}))});
+      gsap.to('#wrays',{rotation:6,svgOrigin:'0 0',duration:14,ease:'sine.inOut',yoyo:true,repeat:-1});
+      gsap.to('#wsv .wc',{x:110,duration:26,ease:'sine.inOut',yoyo:true,repeat:-1,stagger:3});
+    }
+    function speed(v){var f=1+Math.min(3.5,Math.abs(v)/900);for(var q=0;q<tws.length;q++){tws[q].timeScale(f)}}
+    size();window.addEventListener('resize',function(){size();place()});
+    update(0,0);
+    return {update:update,run:run,speed:speed};
+  })();
+
+  /* anchor links */
+  var lenis=null;
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click',function(e){
+      var t=document.querySelector(a.getAttribute('href'));
+      if(!t)return;e.preventDefault();
+      if(lenis){lenis.scrollTo(t)}else{t.scrollIntoView({behavior:'smooth'})}
+    });
+  });
+
+  /* ===== animations (skipped if libraries missing or reduced motion) ===== */
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce||!window.gsap||!window.ScrollTrigger){return}
+  gsap.registerPlugin(ScrollTrigger);
+  scn.run();
+  world.run();
+  ScrollTrigger.create({start:0,end:'max',onUpdate:function(st){var w=Math.min(1,st.progress*1.15);world.update(w,window.pageYOffset);document.documentElement.classList.toggle('late',st.progress>.55);world.speed(st.getVelocity())}});
+  document.documentElement.classList.add('fx');
+
+  if(window.Lenis){
+    lenis=new Lenis({lerp:.1,smoothWheel:true});
+    lenis.on('scroll',ScrollTrigger.update);
+    gsap.ticker.add(function(t){lenis.raf(t*1000)});
+    gsap.ticker.lagSmoothing(0);
+  }
+
+  /* progress bar */
+  gsap.to('.progress',{scaleX:1,ease:'none',scrollTrigger:{start:0,end:'max',scrub:.2}});
+
+  /* hero intro + parallax */
+  gsap.from('.hq',{y:20,opacity:0,duration:.8,delay:.1});
+  gsap.from('.w .i',{yPercent:115,duration:1.1,ease:'power4.out',stagger:.09,delay:.25});
+  gsap.from('.lead',{y:30,opacity:0,duration:.9,delay:.9,stagger:.12});
+  gsap.from('.sky',{yPercent:30,opacity:0,duration:1.4,ease:'power3.out',stagger:.15});
+  var heroST={trigger:'.hero',start:'top top',end:'bottom top',scrub:true};
+  gsap.to('.hero-in',{yPercent:-22,opacity:0,ease:'none',scrollTrigger:heroST});
+  gsap.to('.s1',{yPercent:10,ease:'none',scrollTrigger:heroST});
+  gsap.to('.s2',{yPercent:22,ease:'none',scrollTrigger:heroST});
+  gsap.to('.s3',{yPercent:38,ease:'none',scrollTrigger:heroST});
+  gsap.to('.b1',{yPercent:40,ease:'none',scrollTrigger:heroST});
+  gsap.to('.b2',{yPercent:-30,ease:'none',scrollTrigger:heroST});
+
+  /* generic reveals */
+  gsap.set('[data-reveal]',{opacity:0,y:40});
+  ScrollTrigger.batch('[data-reveal]',{start:'top 88%',once:true,onEnter:function(els){gsap.to(els,{opacity:1,y:0,duration:.9,ease:'power3.out',stagger:.12})}});
+
+  /* background colour shift near the end */
+  ScrollTrigger.create({trigger:'.final',start:'top 60%',onEnter:function(){gsap.to(document.body,{backgroundColor:'#082219',duration:.8})},onLeaveBack:function(){gsap.to(document.body,{backgroundColor:'#05100d',duration:.8})}});
+
+  var mm=gsap.matchMedia();
+
+  /* ---- desktop: pinned scenes ---- */
+  mm.add('(min-width: 768px)',function(){
+    /* road drawing */
+    path.style.strokeDasharray=len;roadUpdate(0);
+    ScrollTrigger.create({trigger:'#road',start:'top top',end:'+=2200',pin:true,scrub:.4,onUpdate:function(s){roadUpdate(s.progress)}});
+
+    /* split scene: divider sweeps across, trees grow, numbers climb */
+    scn.setP(0);
+    ScrollTrigger.create({trigger:'#scene',start:'top top',end:'+=2600',pin:true,scrub:.5,onUpdate:function(st){scn.setP(st.progress)}});
+
+    /* horizontal savings */
+    var track=document.querySelector('.track');
+    var dist=function(){return Math.max(0,track.scrollWidth-window.innerWidth)};
+    var h=gsap.to(track,{x:function(){return -dist()},ease:'none',scrollTrigger:{trigger:'.hs-pin',start:'top top',end:function(){return '+='+dist()},pin:true,scrub:.5,invalidateRefresh:true}});
+    document.querySelectorAll('.cnt').forEach(function(el){
+      fmt(el,0);
+      var inIntro=!!el.closest('.intro-card');
+      ScrollTrigger.create(inIntro
+        ?{trigger:'.hs-pin',start:'top 60%',once:true,onEnter:function(){count(el)}}
+        :{trigger:el.closest('.rec'),containerAnimation:h,start:'left 88%',once:true,onEnter:function(){count(el)}});
+    });
+
+    /* 3D tilt on savings cards */
+    if(window.matchMedia('(pointer:fine)').matches){
+      document.querySelectorAll('.rec').forEach(function(card){
+        card.addEventListener('mousemove',function(e){
+          var r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+          gsap.to(card,{rotateY:x*10,rotateX:-y*10,transformPerspective:800,duration:.4});
+        });
+        card.addEventListener('mouseleave',function(){gsap.to(card,{rotateX:0,rotateY:0,duration:.6})});
+      });
+    }
+  });
+
+  /* ---- mobile: lighter, no pinning ---- */
+  mm.add('(max-width: 767px)',function(){
+    path.style.strokeDasharray=len;roadUpdate(0);
+    ScrollTrigger.create({trigger:'#rsvg',start:'top 80%',end:'bottom 45%',scrub:.4,onUpdate:function(s){roadUpdate(s.progress)}});
+    scn.setP(0);
+    ScrollTrigger.create({trigger:'#scn',start:'top 85%',end:'bottom 35%',scrub:.4,onUpdate:function(st){scn.setP(st.progress)}});
+    document.querySelectorAll('.cnt').forEach(function(el){
+      fmt(el,0);
+      ScrollTrigger.create({trigger:el,start:'top 88%',once:true,onEnter:function(){count(el)}});
+    });
+  });
+
+  /* ---- desktop mouse extras: cursor + magnetic buttons ---- */
+  if(window.matchMedia('(pointer:fine)').matches){
+    var cur=document.querySelector('.cur');
+    gsap.set(cur,{xPercent:-50,yPercent:-50});
+    var qx=gsap.quickTo(cur,'x',{duration:.25,ease:'power3'}),qy=gsap.quickTo(cur,'y',{duration:.25,ease:'power3'});
+    window.addEventListener('mousemove',function(e){qx(e.clientX);qy(e.clientY)});
+    document.querySelectorAll('a,.btn').forEach(function(el){
+      el.addEventListener('mouseenter',function(){gsap.to(cur,{scale:3,opacity:.3,duration:.3})});
+      el.addEventListener('mouseleave',function(){gsap.to(cur,{scale:1,opacity:.9,duration:.3})});
+    });
+    document.querySelectorAll('.btn').forEach(function(b){
+      b.addEventListener('mousemove',function(e){
+        var r=b.getBoundingClientRect();
+        gsap.to(b,{x:(e.clientX-r.left-r.width/2)*.25,y:(e.clientY-r.top-r.height/2)*.35,duration:.3});
+      });
+      b.addEventListener('mouseleave',function(){gsap.to(b,{x:0,y:0,duration:.7,ease:'elastic.out(1,.4)'})});
+    });
+  }
+
+  window.addEventListener('load',function(){ScrollTrigger.refresh()});
+})();
+</script>
+</body>
 </html>
