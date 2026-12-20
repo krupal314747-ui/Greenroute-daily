@@ -333,7 +333,7 @@
             <div class="kpi-card">
               <span class="kpi-label">Est. duration</span>
               <span class="kpi-value font-mono" id="edDurDisplay">${ed.durationMin > 0 ? U.formatDuration(ed.durationMin) : '—'}</span>
-              <span class="kpi-note">For ${U.escapeHtml(mode.shortLabel)}</span>
+              <span class="kpi-note" id="edDurNote">For ${U.escapeHtml(mode.shortLabel)}</span>
             </div>
             <div class="kpi-card">
               <span class="kpi-label">Stops captured</span>
@@ -1370,6 +1370,9 @@
           const mdur = container.querySelector('#edManualDur');
           if (mdur) mdur.value = editor.durationMin;
         }
+
+        const durNote = container.querySelector('#edDurNote');
+        if (durNote) durNote.textContent = 'For ' + m.shortLabel;
 
         container.querySelectorAll('[data-mode]').forEach((c) => {
           const sel = c.dataset.mode === nextMode;
