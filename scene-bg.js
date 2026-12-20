@@ -86,7 +86,8 @@
   '@keyframes gmist{from{transform:translateX(-3%)}to{transform:translateX(3%)}}'+
   '#grbg .gvig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.35) 100%)}'+
   '#grbg .gnight{position:absolute;inset:0;background:rgba(3,14,22,.62);opacity:0;transition:opacity .5s}#grbg.dark .gnight{opacity:1}'+
-  '@media (prefers-reduced-motion:reduce){#grbg *{animation:none!important}}';
+  '@media (prefers-reduced-motion:reduce){#grbg *{animation:none!important}}'+
+  '@media print{.skip-link{display:none!important}#grbg{display:none!important}html,body{background:#fff!important}*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}[data-grg]{background-color:#fff!important}}';
 
   function mount(){
     var st=document.createElement('style');st.id='grbg-css';st.textContent=css;document.head.appendChild(st);

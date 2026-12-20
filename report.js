@@ -423,35 +423,13 @@
   }
 
   function exportReportPDF(commute) {
-    const target = document.getElementById('reportPrintable');
-    if (!target) { window.print(); return; }
-    const filename = `GreenRoute-Report-${commute.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.pdf`;
-
-    if (typeof window.html2pdf === 'function') {
-      U.toast('Generating PDF report…', 'info');
-      document.body.classList.add('pdf-exporting');
-      const opt = {
-        margin: [8, 8, 8, 8],
-        filename,
-        image: { type: 'jpeg', quality: 0.94 },
-        html2canvas: { scale: 1.6, useCORS: true, logging: false },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] },
-      };
-      window.html2pdf().set(opt).from(target).save()
-        .then(() => {
-          document.body.classList.remove('pdf-exporting');
-          U.toast('PDF downloaded!', 'success');
-        })
-        .catch(() => {
-          document.body.classList.remove('pdf-exporting');
-          U.toast('Opening print dialog to save as PDF…', 'warn');
-          window.print();
-        });
-    } else {
-      U.toast('Opening print dialog — choose "Save as PDF".', 'info');
-      window.print();
-    }
+    // Browser print-to-PDF: instant and reliable (html2pdf froze the page with the animated background).
+    U.toast('Opening print dialog: choose "Save as PDF" as the destination.', 'info');
+    const prevTitle = document.title;
+    document.title = `GreenRoute-Report-${String(commute.name || 'commute').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
+    const restore = () => { document.title = prevTitle; window.removeEventListener('afterprint', restore); };
+    window.addEventListener('afterprint', restore);
+    setTimeout(() => window.print(), 350);
   }
 
   function render(container, params) {
