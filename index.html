@@ -62,14 +62,16 @@ h1{font-size:clamp(2.5rem,min(7.2vw,13vh),6.6rem);line-height:.97;font-weight:80
 .muted{color:var(--mut)}
 
 /* ---------- road ---------- */
-.road{position:relative;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0%,#0b2a22,transparent 62%);padding:90px 0}
+.road{position:relative;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0%,#0b2a22,transparent 62%);padding:72px 0 20px;box-sizing:border-box}
+.road .sec-h{font-size:clamp(1.6rem,min(5vw,7.5vh),3.6rem)}
+.road .kicker{margin-bottom:8px}
 .road-in{width:min(1100px,92vw)}
-.road svg{width:100%;height:auto;max-height:60vh;overflow:visible;display:block;margin-top:10px}
+.road svg{width:100%;height:auto;max-height:calc(100vh - 330px);min-height:180px;overflow:visible;display:block;margin-top:10px}
 .lbl{fill:#6f968a;font:600 19px 'Plus Jakarta Sans',sans-serif;text-anchor:middle}
 .stop circle{fill:#34d399;stroke:#05100d;stroke-width:4}
 .stop.off circle{fill:#1f3d36}
 .stop.on .lbl{fill:#ecfdf5}
-.hud{display:flex;gap:34px;margin-top:8px;color:var(--mut);font-size:.95rem}
+.hud{display:flex;gap:34px;margin-top:4px;color:var(--mut);font-size:.95rem}
 .hud b{display:block;color:var(--ink);font-size:clamp(1.5rem,3vw,2.3rem);letter-spacing:-.03em}
 
 /* ---------- story ---------- */
@@ -96,7 +98,7 @@ h1{font-size:clamp(2.5rem,min(7.2vw,13vh),6.6rem);line-height:.97;font-weight:80
 }
 @media (max-width:767px){
   .step{grid-template-columns:1fr}
-  .road{padding:80px 0}
+  .road{padding:70px 0 16px}
 }
 
 /* ---------- horizontal savings ---------- */
