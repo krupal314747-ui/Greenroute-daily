@@ -87,7 +87,7 @@
             <img src="hero-commute.jpg" alt="Green urban corridor with school bus, electric metro, city bus, bicycles, e-scooter, auto-rickshaw, electric cars, and pedestrians" class="showcase-hero-img" />
             <div class="showcase-hero-scrim" aria-hidden="true"></div>
             <div class="showcase-hero-content">
-              <span class="hero-eyebrow">${I('leaf', 14)} ATLAS Hackathon • Problem SS2 • Greener Commute Planner</span>
+              <span class="hero-eyebrow">${I('leaf', 14)} Every trip you choose is a vote for the air we breathe.</span>
               <h1 class="showcase-hero-title">Every daily commute, made cheaper &amp; greener.</h1>
               <p class="showcase-hero-sub">From school buses and metro trains to bikes, autos, and EV scooters — map your real route, track actual fuel refills, and discover exact ₹ and CO₂ savings every month.</p>
               <div class="row" style="margin-top:20px">
